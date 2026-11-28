@@ -13,8 +13,9 @@ jobs:
       - name: Export debug APK
         run: |
           mkdir -p build
-          docker run --rm -v "$PWD":/work -w /work barichello/godot-ci:4.3 bash -c '
-            godot --headless --verbose --editor --quit
+          chmod -R a+rwX "$PWD"
+          docker run --rm --user root -e HOME=/root -v "$PWD":/work -w /work barichello/godot-ci:4.3 bash -c '
+            godot --headless --verbose --editor --quit || true
             godot --headless --verbose --export-debug "Android Debug" build/DEATH.apk
           '
 
@@ -22,3 +23,5 @@ jobs:
         with:
           name: DEATH-apk
           path: build/DEATH.apk
+          if-no-files-found: error
+          
