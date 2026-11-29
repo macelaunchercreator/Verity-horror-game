@@ -52,31 +52,26 @@ jobs:
         run: |
           mkdir -p build
           "$HOME/godot/godot" --headless --import > build/import.log 2>&1 || true
-          "$HOME/godot/godot" --headless --export-debug "Android Debug" "$PWD/build/DEATH.apk" > build/export.log 2>&1 || true
+          "$HOME/godot/godot" --headless --export-debug "Android Debug" "$PWD/build/Verity-Horror.apk" > build/export.log 2>&1 || true
 
       - name: Write error summary
         if: always()
         run: |
           {
-            echo "### Errors during import"
-            echo '```'
-            grep -A1 -E "SCRIPT ERROR|Parse Error|ERROR" build/import.log | grep -v "is not exposed" | head -50 || true
-            echo '```'
-            echo "### Errors during export"
-            echo '```'
-            grep -A1 -E "SCRIPT ERROR|Parse Error|ERROR|ailed" build/export.log | grep -v "is not exposed" | head -50 || true
-            echo '```'
-            echo "### Last lines of export"
-            echo '```'
-            tail -25 build/export.log || true
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
+            echo "=== IMPORT (filtered) ==="
+            grep -v "is not exposed" build/import.log | tail -40 || true
+            echo "=== EXPORT (filtered) ==="
+            grep -v "is not exposed" build/export.log | tail -60 || true
+          } > build/report.txt
+          cat build/report.txt
+          { echo '```'; cat build/report.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Check APK exists
-        run: test -f build/DEATH.apk
+        run: test -f build/Verity-Horror.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: DEATH-apk
-          path: build/DEATH.apk
+          name: Verity-Horror-apk
+          path: build/Verity-Horror.apk
           if-no-files-found: error
+          
